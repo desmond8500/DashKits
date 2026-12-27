@@ -1,5 +1,11 @@
 # DashKits — API Laravel 13
 
+## Client mobile Netlify
+
+Le client https://dashkitmobile.netlify.app utilise un jeton Sanctum pour GET et PUT sur /api/dashkits. Les nouvelles installations incluent config/cors.php.
+
+Sur une installation existante créée par install.sh, après git pull, comparer les éventuelles règles CORS personnalisées avant de copier config/cors.php vers server/config/cors.php puis exécuter `cd server && php artisan config:cache`. Pour une installation depuis l’archive, utiliser le dossier contenant artisan. Conserver le .env et la base.
+
 ## Alwaysdata depuis Git — installation neuve
 
 Avec Bash, PHP 8.4, Composer 2 et une base MySQL vide, lancer à la racine du clone hors du dossier web public.
