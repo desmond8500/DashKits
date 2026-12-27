@@ -1,5 +1,20 @@
 # DashKits — API Laravel 13
 
+## Connexion par e-mail et mot de passe
+
+Sur une installation existante créée dans server, depuis la racine du clone hors de la racine publique, lancer :
+
+```bash
+git pull --ff-only
+bash activate-login.sh
+```
+
+Le script sauvegarde puis remplace routes/dashkits.php et config/cors.php dans le dossier Laravel. Vérifier les éventuelles personnalisations avant utilisation. Pour une autre installation, passer le chemin absolu du dossier contenant artisan à activate-login.sh.
+
+Sur une installation neuve incluant déjà ces routes, dans le dossier Laravel, exécuter `php artisan dashkits:password adresse@example.org` avec l’adresse existante. Choisir un mot de passe de 12 caractères minimum, 72 octets maximum. Le changement révoque les sessions obtenues par mot de passe et conserve les anciens jetons manuels. Ne pas mettre les routes en cache avec cette version, la commande est enregistrée dans le fichier de routes.
+
+Le client appelle POST /api/dashkits/auth/login, GET /api/dashkits/auth/me et POST /api/dashkits/auth/logout. La durée maximale est de 12 heures ou 30 jours. Le mode local conserve l’ancien accès manuel par jeton.
+
 ## Client mobile Netlify
 
 Le client https://dashkitmobile.netlify.app utilise un jeton Sanctum pour GET et PUT sur /api/dashkits. Les nouvelles installations incluent config/cors.php.
