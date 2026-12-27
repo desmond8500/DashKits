@@ -1,0 +1,8 @@
+/server/
+.env
+.env.*
+!.env.example
+/vendor/
+*.sqlite*
+*.log
+/dashkits.tar.gz
