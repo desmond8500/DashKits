@@ -1,6 +1,22 @@
 # DashKits — API Laravel 13
 
-## Première installation
+## Alwaysdata mutualisé — première installation
+
+1. Créer une base MySQL vide et un utilisateur dédié à cette base. Relever les paramètres dans Bases de données > MySQL.
+2. Dans Actions > Alwaysdata, télécharger l’artefact DashKits-Alwaysdata d’une exécution réussie. Décompresser le ZIP localement. Transférer dashkits.tar.gz par SFTP dans le dossier personnel, hors de tout répertoire publié.
+3. En SSH avec PHP 8.4, lancer le bloc suivant. Utiliser un nouveau dossier privé, jamais un dossier déjà publié.
+
+```bash
+mkdir "$HOME/dashkits" && cd "$HOME/dashkits" && tar -xzf "$HOME/dashkits.tar.gz" && bash alwaysdata.sh
+```
+
+4. Saisir l’adresse HTTPS, les informations MySQL et l’adresse e-mail. Conserver le jeton affiché dans un gestionnaire de mots de passe.
+5. Dans Web > Sites, ajouter un site PHP 8.4 sur une adresse libre, activer HTTPS et faire pointer la racine vers le dossier dashkits/public du compte. Ne jamais publier le dossier parent.
+6. Vérifier /up et le refus HTTP 401 de /api/dashkits sans jeton avec Accept: application/json. Dans DashKitMobile, choisir Synchro puis saisir l’URL terminée par /api/dashkits et le jeton.
+
+L’archive contient les dépendances PHP. La clé de l’application est générée localement à l’installation. Conserver une sauvegarde de la base et du .env. Ce script ne met pas à jour une installation existante.
+
+## Première installation hors Alwaysdata
 
 Utiliser un répertoire neuf, PHP 8.4 avec SQLite, Composer 2 et Bash. Le script installe une application Laravel dans server avec sa propre base SQLite. Ne pas supprimer ce dossier lors des mises à jour.
 
