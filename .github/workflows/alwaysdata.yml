@@ -38,6 +38,16 @@ jobs:
           printf '%s\n' https://example.org 127.0.0.1 dashkits root root test@example.org | bash alwaysdata.sh > /dev/null
           php artisan migrate:status | grep dashkits
           php artisan route:list --path=dashkits
+      - name: Tester l’installation directe depuis Git et le domaine par défaut
+        run: |
+          mysql -uroot -proot -e 'CREATE DATABASE dashkits_direct;'
+          mkdir direct
+          git archive HEAD | tar -x -C direct
+          cd direct
+          printf '%s\n' '' 127.0.0.1 dashkits_direct root root test@example.org | bash install.sh --alwaysdata > /dev/null
+          grep -Fx 'APP_URL="https://dashkits.yonkou.info"' server/.env
+          cd server
+          php artisan migrate:status | grep dashkits
       - uses: actions/upload-artifact@v4
         with:
           name: DashKits-Alwaysdata
