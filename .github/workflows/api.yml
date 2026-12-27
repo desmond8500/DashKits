@@ -1,0 +1,36 @@
+name: Test Laravel
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring
+          tools: composer:v2
+          coverage: none
+      - run: bash install.sh
+      - name: Vérifier la synchronisation et les conflits
+        working-directory: server
+        run: |
+          set -euo pipefail
+          php artisan serve > /tmp/serve.log 2>&1 &
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/up >/dev/null
+          token=$(php artisan dashkits:token test@example.org)
+          echo "::add-mask::$token"
+          url=http://127.0.0.1:8000/api/dashkits
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' "$url")" = 401
+          call() { curl -sS -H "Authorization: Bearer $token" -H 'Accept: application/json' "$@" "$url"; }
+          body='{"version":0,"data":{"kits":[{"n":"Kit","items":[]}],"log":[]}}'
+          call -f -X PUT --json "$body" | jq -e '.version == 1'
+          call -f | jq -e '.data.kits[0].n == "Kit"'
+          test "$(call -o /dev/null -w '%{http_code}' -X PUT --json "$body")" = 409
