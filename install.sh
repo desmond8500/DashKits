@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+case "${1:-}" in
+  ""|--alwaysdata) ;;
+  *) echo "Usage: bash install.sh [--alwaysdata]"; exit 1 ;;
+esac
 if [ -e server ]; then echo "Le dossier server existe déjà. Installation annulée."; exit 1; fi
 composer create-project laravel/laravel server "^13.0" --no-interaction --prefer-dist
 cd server
@@ -33,5 +37,14 @@ cat >>routes/console.php <<'PHP'
     $this->line($user->createToken('DashKitMobile')->plainTextToken);
 });
 PHP
-php artisan migrate --force
+if [[ "${1:-}" == --alwaysdata ]]; then
+    composer install --no-dev --optimize-autoloader --no-interaction
+    cp ../alwaysdata.sh .
+    # Only the new, isolated Laravel scaffold has been created at this point.
+    mv .env .env.initial
+    bash alwaysdata.sh
+    rm -f .env.initial
+else
+    php artisan migrate --force
+fi
 php artisan route:list --path=dashkits
