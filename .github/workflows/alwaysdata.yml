@@ -1,0 +1,45 @@
+name: Alwaysdata
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, pdo_sqlite, mbstring
+          tools: composer:v2
+          coverage: none
+      - run: bash install.sh
+      - name: Préparer Laravel pour le mutualisé
+        run: |
+          cp alwaysdata.sh server/
+          cd server
+          composer install --no-dev --optimize-autoloader --no-interaction
+          php artisan config:clear
+          rm -f .env database/database.sqlite* storage/logs/*.log bootstrap/cache/*.php
+          rm -rf .git tests node_modules
+          tar -czf ../dashkits.tar.gz .
+      - name: Tester une extraction sur MySQL
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e 'CREATE DATABASE dashkits;'
+          mkdir check && cd check
+          tar -xzf ../dashkits.tar.gz
+          test ! -f .env
+          printf '%s\n' https://example.org 127.0.0.1 dashkits root root test@example.org | bash alwaysdata.sh > /dev/null
+          php artisan migrate:status | grep dashkits
+          php artisan route:list --path=dashkits
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DashKits-Alwaysdata
+          path: dashkits.tar.gz
+          if-no-files-found: error
