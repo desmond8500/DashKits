@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'paths' => ['api/dashkits'],
-    'allowed_methods' => ['GET', 'PUT', 'OPTIONS'],
+    'paths' => ['api/dashkits', 'api/dashkits/auth/*'],
+    'allowed_methods' => ['GET', 'PUT', 'POST', 'OPTIONS'],
     'allowed_origins' => array_merge([
         'https://dashkitmobile.netlify.app',
         'https://localhost',
