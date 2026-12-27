@@ -1,6 +1,18 @@
 # DashKits — API Laravel 13
 
-## Alwaysdata mutualisé — première installation
+## Alwaysdata depuis Git — installation neuve
+
+Avec Bash, PHP 8.4, Composer 2 et une base MySQL vide, lancer à la racine du clone hors du dossier web public.
+
+```bash
+bash install.sh --alwaysdata
+```
+
+Le script installe Laravel et ses dépendances dans server. Valider l’adresse proposée https://dashkits.yonkou.info avec Entrée, puis saisir les paramètres MySQL et l’e-mail. Conserver le jeton affiché pour DashKitMobile. Dans Web > Sites, pointer la racine de ce site uniquement vers `server/public` à l’intérieur du clone, en PHP 8.4 avec HTTPS. Le point de synchronisation est https://dashkits.yonkou.info/api/dashkits.
+
+Le script refuse d’écraser un dossier server existant. Si la configuration MySQL a été interrompue avant la création de server/.env, reprendre avec `bash server/alwaysdata.sh` après avoir vérifié que la base est vide. Une installation existante doit conserver sa clé, sa configuration et ses données. Le dossier server est ignoré par Git, un pull seul ne met pas à jour les fichiers copiés.
+
+## Autre méthode sur Alwaysdata — installation depuis l’archive
 
 1. Créer une base MySQL vide et un utilisateur dédié à cette base. Relever les paramètres dans Bases de données > MySQL.
 2. Dans Actions > Alwaysdata, télécharger l’artefact DashKits-Alwaysdata d’une exécution réussie. Décompresser le ZIP localement. Transférer dashkits.tar.gz par SFTP dans le dossier personnel, hors de tout répertoire publié.
