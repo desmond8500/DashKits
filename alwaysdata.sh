@@ -4,7 +4,8 @@ cd "$(dirname "$0")"
 umask 077
 if [[ -e .env ]]; then echo "Installation déjà configurée. Aucun changement."; exit 1; fi
 php -r 'require "vendor/autoload.php"; if (!extension_loaded("pdo_mysql")) exit(1);'
-read -rp 'Adresse HTTPS du site sans chemin : ' url
+read -rp 'Adresse HTTPS [https://dashkits.yonkou.info] : ' url
+url=${url:-https://dashkits.yonkou.info}
 [[ "$url" =~ ^https://[a-zA-Z0-9.-]+$ ]] || exit 1
 read -rp 'Hôte MySQL : ' host
 read -rp 'Base MySQL dédiée et vide : ' db
