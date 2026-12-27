@@ -1,11 +1,29 @@
 # DashKits — API Laravel 13
 
-Module de synchronisation à intégrer dans une application Laravel avec Sanctum. Les fichiers sont fournis dans les dossiers routes et database/migrations.
+## Première installation
 
-À la fin de routes/api.php ajouter la ligne suivante.
+Utiliser un répertoire neuf, PHP 8.4 avec SQLite, Composer 2 et Bash. Le script installe une application Laravel dans server avec sa propre base SQLite. Ne pas supprimer ce dossier lors des mises à jour.
 
-    require __DIR__.'/dashkits.php';
+```bash
+bash install.sh
+cd server
+php artisan dashkits:token utilisateur@example.org
+```
 
-Lancer php artisan migrate puis php artisan route:list --path=dashkits. Utiliser un jeton personnel Sanctum du compte concerné via HTTPS. Configurer CORS pour les origines de confiance du site et de l’application Android (habituellement https://localhost), GET, PUT, OPTIONS et les en-têtes Authorization, Content-Type, Accept. Pour la version web synchronisée, servir le HTML en HTTPS sur le même domaine que Laravel. Ajuster les limites de taille des requêtes aux photos.
+Cette commande crée le compte si nécessaire et affiche une seule fois le jeton personnel. Utiliser une adresse réelle par compte et conserver le jeton séparément du dépôt. Pour un essai local uniquement, lancer `php artisan serve`.
 
-Dans Synchro saisir l’URL complète https://votre-domaine/api/dashkits et le jeton. Envoyer depuis le premier appareil puis récupérer sur les autres. Le jeton reste en mémoire pour la session. Un inventaire par compte, synchronisation manuelle de la totalité des données, sans fusion automatique. Une version dépassée provoque un refus HTTP 409. Exporter la copie locale avant de récupérer la version serveur et reporter les changements. L’affectation est un nom libre sans création de compte.
+## Mise en service
+
+Configurer server/.env avec APP_ENV=production, APP_DEBUG=false et APP_URL en HTTPS. Préserver APP_KEY. Pointer le serveur web uniquement vers server/public, donner au processus PHP accès en écriture aux dossiers storage, bootstrap/cache et à la base SQLite. Sauvegarder la base et le fichier .env. Pour MySQL, configurer la connexion avant de relancer les migrations et de créer le jeton.
+
+Dans DashKitMobile, sélectionner Synchro et fournir l’URL complète https://votre-domaine/api/dashkits et le jeton. Envoyer le premier inventaire puis récupérer la sauvegarde sur les autres appareils. Le compte partage un inventaire et son historique. L’API GET renvoie 404 avant la première sauvegarde. PUT attend version, data.kits et data.log. Un conflit de version renvoie 409. Exporter la copie locale avant de récupérer la version distante.
+
+## Intégration avec un projet existant
+
+Avec Sanctum et les routes API activées, copier la migration et routes/dashkits.php et ajouter dans routes/api.php la ligne suivante.
+
+```php
+require __DIR__.'/dashkits.php';
+```
+
+Lancer les migrations et vérifier que le modèle User utilise Laravel\\Sanctum\\HasApiTokens.
