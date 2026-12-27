@@ -9,6 +9,7 @@ if [ -e server ]; then echo "Le dossier server existe déjà. Installation annul
 composer create-project laravel/laravel server "^13.0" --no-interaction --prefer-dist
 cd server
 php artisan install:api --no-interaction
+cp ../config/cors.php config/
 cp ../routes/dashkits.php routes/
 cp ../database/migrations/*create_dashkits_table.php database/migrations/
 echo "require __DIR__.'/dashkits.php';" >> routes/api.php
