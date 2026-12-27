@@ -1,0 +1,24 @@
+name: Diagnostic API publique
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/diagnostic.yml']
+permissions: {}
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Tester HTTPS et CORS sans jeton ni écriture
+        run: |
+          origin=https://dashkitmobile.netlify.app
+          api=https://dashkits.yonkou.info/api/dashkits
+          probe() {
+            echo "== $1 =="
+            shift
+            curl --max-time 15 --connect-timeout 7 -sS -o /dev/null -D - "$@" | tr -d '\r' | grep -Ei '^(HTTP/|location:|content-type:|access-control-|server:)' || true
+          }
+          probe Netlify "$origin/"
+          probe Laravel https://dashkits.yonkou.info/up
+          probe OPTIONS "$api" -X OPTIONS -H "Origin: $origin" -H 'Access-Control-Request-Method: PUT' -H 'Access-Control-Request-Headers: authorization,content-type'
+          probe GET "$api" -H "Origin: $origin" -H 'Accept: application/json'
