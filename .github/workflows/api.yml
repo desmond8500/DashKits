@@ -44,3 +44,13 @@ jobs:
           call -f -D - -o /dev/null -H "Origin: $origin" | tr -d '\r' | grep -Fix "Access-Control-Allow-Origin: $origin"
           other=$(preflight https://untrusted.invalid)
           if grep -qi '^Access-Control-Allow-Origin:' <<< "$other"; then exit 1; fi
+          printf 'Test-Only-Password-123\nTest-Only-Password-123\n' | php artisan dashkits:password test@example.org
+          login="$url/auth/login"
+          curl -fsS -D - -o /dev/null -X OPTIONS "$login" -H "Origin: $origin" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' | tr -d '\r' | grep -Fix "Access-Control-Allow-Origin: $origin"
+          test "$(curl -s -o /dev/null -w '%{http_code}' --json '{"email":"test@example.org","password":"invalid"}' "$login")" = 401
+          token=$(curl -fsS --json '{"email":"test@example.org","password":"Test-Only-Password-123","remember":true}' "$login" | jq -er '.token')
+          echo "::add-mask::$token"
+          curl -fsS -H "Authorization: Bearer $token" "$url/auth/me" | jq -e '.email=="test@example.org"'
+          call -f | jq -e '.version==1'
+          curl -fsS -X POST -H "Authorization: Bearer $token" "$url/auth/logout"
+          test "$(call -o /dev/null -w '%{http_code}')" = 401
