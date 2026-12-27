@@ -34,3 +34,13 @@ jobs:
           call -f -X PUT --json "$body" | jq -e '.version == 1'
           call -f | jq -e '.data.kits[0].n == "Kit"'
           test "$(call -o /dev/null -w '%{http_code}' -X PUT --json "$body")" = 409
+          origin=https://dashkitmobile.netlify.app
+          preflight() {
+            curl -fsS -D - -o /dev/null -X OPTIONS "$url" \
+              -H "Origin: $1" -H 'Access-Control-Request-Method: PUT' \
+              -H 'Access-Control-Request-Headers: authorization,content-type' | tr -d '\r'
+          }
+          preflight "$origin" | grep -Fix "Access-Control-Allow-Origin: $origin"
+          call -f -D - -o /dev/null -H "Origin: $origin" | tr -d '\r' | grep -Fix "Access-Control-Allow-Origin: $origin"
+          other=$(preflight https://untrusted.invalid)
+          if grep -qi '^Access-Control-Allow-Origin:' <<< "$other"; then exit 1; fi
